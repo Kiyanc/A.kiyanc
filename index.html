@@ -1,0 +1,1238 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KIYANC</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0c0c0d;
+      --bg-elevated: #141416;
+      --bg-code: #1a1a1d;
+      --text: #f2f2f3;
+      --text-muted: #8a8a90;
+      --border: #222225;
+      --border-strong: #323236;
+      --accent: #6e1f28;
+      --accent-soft: #8a2934;
+      --sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --mono: 'JetBrains Mono', monospace;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    /* Özel Metin Seçimi */
+    ::selection {
+      background: var(--accent);
+      color: var(--text);
+    }
+
+    /* Özel İnce Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--bg);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2b2b30;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--accent-soft);
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+      line-height: 1.6;
+    }
+
+    body.modal-open {
+      overflow: hidden;
+    }
+
+    /* Sayfa Üstü İnce İlerleme Çubuğu */
+    #scroll-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 2px;
+      width: 0%;
+      background: var(--accent-soft);
+      z-index: 150;
+      pointer-events: none;
+      transition: width 0.08s linear;
+    }
+
+    /* =========================
+       2 SANİYELİK AÇILIŞ ANİMASYONU
+    ========================= */
+    #intro {
+      position: fixed;
+      inset: 0;
+      background-color: var(--bg);
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.6s ease, visibility 0.6s ease;
+    }
+
+    #intro.done {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .intro-circle {
+      position: relative;
+      width: 156px;
+      height: 156px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .intro-circle svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+
+    .intro-track {
+      fill: none;
+      stroke: #1f1f22;
+      stroke-width: 1.5;
+    }
+
+    .intro-line {
+      fill: none;
+      stroke: var(--text);
+      stroke-width: 1.5;
+      stroke-linecap: butt;
+      stroke-dasharray: 464.95;
+      stroke-dashoffset: 464.95;
+      animation: drawCircle 2s cubic-bezier(0.25, 0.85, 0.35, 1) forwards;
+    }
+
+    @keyframes drawCircle {
+      to {
+        stroke-dashoffset: 0;
+      }
+    }
+
+    .intro-img {
+      width: 132px;
+      height: 132px;
+      border-radius: 50%;
+      object-fit: cover;
+      object-position: center 22%;
+      filter: grayscale(100%) contrast(1.06);
+      border: 1px solid #2a2a2e;
+    }
+
+    /* =========================
+       SABİT ARKA PLAN TÜRK BAYRAĞI
+    ========================= */
+    .hero-bg-video {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 62% center;
+      opacity: 0.55;
+      filter: grayscale(10%) contrast(1.15) brightness(1.05);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .hero-overlay {
+      position: fixed;
+      inset: 0;
+      background:
+        linear-gradient(90deg, rgba(12, 12, 13, 0.85) 0%, rgba(12, 12, 13, 0.48) 50%, rgba(12, 12, 13, 0.35) 100%),
+        linear-gradient(180deg, rgba(12, 12, 13, 0.4) 0%, rgba(12, 12, 13, 0.1) 50%, rgba(12, 12, 13, 1) 100%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* =========================
+       NAVİGASYON
+    ========================= */
+    header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      padding: 20px 28px;
+      background: rgba(12, 12, 13, 0.82);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid transparent;
+      transition: border-color 0.3s ease;
+    }
+
+    header.scrolled {
+      border-bottom-color: var(--border);
+    }
+
+    .nav-wrap {
+      max-width: 1040px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .logo {
+      font-size: 0.92rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .logo span {
+      color: var(--accent-soft);
+    }
+
+    .live-clock {
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+      padding-left: 16px;
+      border-left: 1px solid var(--border);
+    }
+
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+    }
+
+    nav a {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      text-decoration: none;
+      letter-spacing: 0.02em;
+      transition: color 0.2s ease;
+    }
+
+    nav a:hover {
+      color: var(--text);
+    }
+
+    .nav-toggle {
+      display: none;
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 34px;
+      height: 34px;
+      cursor: pointer;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* =========================
+       ANA DÜZEN
+    ========================= */
+    main {
+      position: relative;
+      z-index: 2;
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 0 28px;
+    }
+
+    section {
+      padding: 112px 0;
+      border-top: 1px solid var(--border);
+    }
+
+    /* HERO */
+    #ana-sayfa {
+      position: relative;
+      z-index: 2;
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 120px 28px 80px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      border-top: none;
+    }
+
+    .hero-name {
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      letter-spacing: 0.22em;
+      color: var(--accent-soft);
+      margin-bottom: 24px;
+    }
+
+    .hero-slogan {
+      font-size: clamp(2.6rem, 7vw, 5.2rem);
+      font-weight: 600;
+      letter-spacing: -0.045em;
+      line-height: 1.02;
+      color: var(--text);
+      max-width: 900px;
+      margin-bottom: 32px;
+    }
+
+    .hero-desc {
+      font-size: clamp(1rem, 1.8vw, 1.18rem);
+      font-weight: 300;
+      color: #c8c8d0;
+      max-width: 560px;
+      line-height: 1.65;
+    }
+
+    /* BÖLÜM BAŞLIKLARI */
+    .section-grid {
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      gap: 48px;
+      align-items: start;
+    }
+
+    .section-label {
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      padding-top: 6px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section-label::before {
+      content: "";
+      width: 14px;
+      height: 1px;
+      background-color: var(--accent);
+      display: inline-block;
+    }
+
+    /* HAKKIMDA */
+    .about-text {
+      font-size: clamp(1.08rem, 2vw, 1.32rem);
+      font-weight: 300;
+      color: #d8d8dc;
+      line-height: 1.75;
+      max-width: 680px;
+    }
+
+    .about-text p + p {
+      margin-top: 22px;
+    }
+
+    /* PROJELER */
+    .project-row {
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 32px 0;
+      text-align: left;
+      color: inherit;
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      transition: border-color 0.25s ease;
+    }
+
+    .project-row:hover {
+      border-top-color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+
+    .project-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .project-title {
+      font-size: clamp(1.5rem, 3vw, 2.1rem);
+      font-weight: 500;
+      letter-spacing: -0.03em;
+    }
+
+    .project-arrow {
+      font-family: var(--mono);
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      transition: color 0.2s ease, transform 0.2s ease;
+    }
+
+    .project-row:hover .project-arrow {
+      color: var(--text);
+      transform: translate(3px, -3px);
+    }
+
+    .project-desc {
+      font-size: 0.98rem;
+      color: #b4b4bc;
+      max-width: 600px;
+      line-height: 1.65;
+    }
+
+    .project-meta {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: #8a8a92;
+    }
+
+    /* Durum Satırı */
+    .status-line {
+      margin-top: 22px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      display: inline-block;
+    }
+
+    .status-line a {
+      color: var(--text);
+      text-decoration: none;
+      border-bottom: 1px solid var(--border-strong);
+      transition: border-color 0.2s ease;
+    }
+
+    .status-line a:hover {
+      border-color: var(--accent-soft);
+    }
+
+    /* İLGİ ALANLARI */
+    .interests-list {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      border-top: 1px solid var(--border);
+    }
+
+    .interest-item {
+      padding: 20px 16px 20px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.95rem;
+      color: #d4d4d8;
+      letter-spacing: -0.01em;
+      transition: color 0.2s ease, padding-left 0.2s ease;
+    }
+
+    .interest-item:hover {
+      color: var(--text);
+      padding-left: 6px;
+    }
+
+    /* İLETİŞİM / SOSYAL MEDYA */
+    .contact-lead {
+      font-size: 1.05rem;
+      color: #b4b4bc;
+      margin-bottom: 32px;
+      max-width: 520px;
+    }
+
+    .social-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 28px;
+      align-items: center;
+    }
+
+    .social-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: #c4c4cc;
+      text-decoration: none;
+      font-size: 0.9rem;
+      padding: 8px 0;
+      border-bottom: 1px solid transparent;
+      transition: color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .social-link svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    .social-link:hover {
+      color: var(--text);
+      border-bottom-color: var(--accent-soft);
+    }
+
+    /* =========================
+       README MODAL PENCERESİ
+    ========================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: rgba(5, 5, 6, 0.82);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.25s ease, visibility 0.25s ease;
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .modal-dialog {
+      width: 100%;
+      max-width: 780px;
+      max-height: 88vh;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transform: translateY(14px);
+      transition: transform 0.25s ease;
+    }
+
+    .modal-backdrop.open .modal-dialog {
+      transform: translateY(0);
+    }
+
+    .modal-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+      background: #101012;
+      gap: 12px;
+    }
+
+    .modal-repo {
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .modal-repo strong {
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    .modal-close {
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      width: 30px;
+      height: 30px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      transition: color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .modal-close:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .modal-body {
+      padding: 32px;
+      overflow-y: auto;
+    }
+
+    .readme h1 {
+      font-size: 1.75rem;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+
+    .readme h2 {
+      font-size: 1.15rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+      margin: 28px 0 14px;
+      color: var(--text);
+    }
+
+    .readme p {
+      font-size: 0.95rem;
+      color: #c8c8ce;
+      line-height: 1.7;
+      margin-bottom: 14px;
+    }
+
+    .readme ul,
+    .readme ol {
+      padding-left: 20px;
+      margin-bottom: 16px;
+      color: #c8c8ce;
+      font-size: 0.94rem;
+    }
+
+    .readme li {
+      margin-bottom: 8px;
+      line-height: 1.6;
+    }
+
+    .readme code {
+      font-family: var(--mono);
+      font-size: 0.84rem;
+      background: var(--bg-code);
+      border: 1px solid var(--border);
+      padding: 2px 6px;
+      border-radius: 3px;
+      color: var(--text);
+    }
+
+    .readme pre {
+      background: var(--bg-code);
+      border: 1px solid var(--border);
+      padding: 14px 16px;
+      border-radius: 4px;
+      overflow-x: auto;
+      margin: 14px 0 18px;
+    }
+
+    .readme pre code {
+      background: none;
+      border: none;
+      padding: 0;
+      font-size: 0.82rem;
+      color: #e4e4e7;
+    }
+
+    .modal-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 16px 24px;
+      border-top: 1px solid var(--border);
+      background: #101012;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      font-size: 0.84rem;
+      font-family: var(--mono);
+      text-decoration: none;
+      border: 1px solid var(--accent);
+      color: var(--text);
+      background: var(--accent);
+      cursor: pointer;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-soft);
+      border-color: var(--accent-soft);
+    }
+
+    /* =========================
+       ALT BAR (FOOTER)
+    ========================= */
+    footer {
+      position: relative;
+      z-index: 2;
+      background: rgba(12, 12, 13, 0.92);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      padding: 40px 28px 36px;
+      margin-top: 40px;
+    }
+
+    .footer-wrap {
+      max-width: 1040px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 24px;
+    }
+
+    .footer-left {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .footer-brand {
+      font-size: 0.9rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      color: var(--text);
+    }
+
+    .footer-brand span {
+      color: var(--accent-soft);
+    }
+
+    .footer-copy {
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .footer-mail {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      color: var(--text);
+      padding: 8px 14px;
+      border: 1px solid var(--border-strong);
+      border-radius: 4px;
+      background: var(--bg-elevated);
+      cursor: pointer;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .footer-mail:hover {
+      border-color: var(--accent-soft);
+      background: #1a1a1d;
+    }
+
+    .footer-socials {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .footer-socials a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      transition: color 0.2s ease;
+    }
+
+    .footer-socials a:hover {
+      color: var(--text);
+    }
+
+    /* Toast Bildirimi */
+    #toast {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      z-index: 2000;
+      background: var(--bg-elevated);
+      border: 1px solid var(--accent-soft);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      padding: 10px 16px;
+      border-radius: 4px;
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    #toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* SCROLL REVEAL */
+    .reveal {
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 0.65s ease, transform 0.65s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 820px) {
+      .section-grid {
+        grid-template-columns: 1fr;
+        gap: 24px;
+      }
+
+      .interests-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      section {
+        padding: 80px 0;
+      }
+    }
+
+    @media (max-width: 640px) {
+      header {
+        padding: 16px 20px;
+      }
+
+      .live-clock {
+        display: none;
+      }
+
+      main, #ana-sayfa {
+        padding-left: 20px;
+        padding-right: 20px;
+      }
+
+      nav {
+        position: fixed;
+        top: 66px;
+        left: 0;
+        right: 0;
+        background: var(--bg-elevated);
+        border-bottom: 1px solid var(--border);
+        padding: 20px;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 18px;
+        display: none;
+      }
+
+      nav.open {
+        display: flex;
+      }
+
+      .nav-toggle {
+        display: inline-flex;
+      }
+
+      .interests-list {
+        grid-template-columns: 1fr;
+      }
+
+      .modal-body {
+        padding: 22px 18px;
+      }
+
+      .modal-footer {
+        padding: 14px 18px;
+      }
+
+      .footer-wrap {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Sayfa Üstü İnce İlerleme Çubuğu -->
+  <div id="scroll-progress" aria-hidden="true"></div>
+
+  <!-- 2 Saniyelik Açılış Animasyonu -->
+  <div id="intro" aria-hidden="true">
+    <div class="intro-circle">
+      <svg viewBox="0 0 156 156">
+        <circle class="intro-track" cx="78" cy="78" r="74"></circle>
+        <circle class="intro-line" cx="78" cy="78" r="74"></circle>
+      </svg>
+      <img
+        class="intro-img"
+        src="mustafa-kemal-ataturk-monochrome-men-face-wallpaper-preview.jpg"
+        alt=""
+      />
+    </div>
+  </div>
+
+  <!-- Sabit Arka Plan Türk Bayrağı -->
+  <video class="hero-bg-video" autoplay muted loop playsinline aria-hidden="true">
+    <source src="video_1.mp4" type="video/mp4" />
+  </video>
+  <div class="hero-overlay" aria-hidden="true"></div>
+
+  <!-- Navigasyon -->
+  <header id="header">
+    <div class="nav-wrap">
+      <div class="nav-left">
+        <a href="#ana-sayfa" class="logo">KIYANC<span>.</span></a>
+        <div class="live-clock" id="liveClock">Çorum, TR · --:--</div>
+      </div>
+      <button class="nav-toggle" id="navToggle" aria-label="Menü">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+          <line x1="3" y1="8" x2="21" y2="8"></line>
+          <line x1="3" y1="16" x2="21" y2="16"></line>
+        </svg>
+      </button>
+      <nav id="nav">
+        <a href="#ana-sayfa">Ana Sayfa</a>
+        <a href="#hakkimda">Hakkımda</a>
+        <a href="#projeler">Projeler</a>
+        <a href="#ilgi-alanlari">İlgi Alanları</a>
+        <a href="#iletisim">İletişim</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Ana Sayfa -->
+  <section id="ana-sayfa">
+    <div class="hero-name">KIYANC</div>
+    <h1 class="hero-slogan">ÜRET. GELİŞTİR. KEŞFET.</h1>
+    <p class="hero-desc">
+      Teknolojiye, yazılıma, dijital üretime ve yeni fikirlere ilgi duyan bir geliştirici.
+    </p>
+  </section>
+
+  <main>
+
+    <!-- Hakkımda -->
+    <section id="hakkimda" class="reveal">
+      <div class="section-grid">
+        <div class="section-label">Hakkımda</div>
+        <div class="about-text">
+          <p>
+            Teknoloji ve yazılım dünyasına ilgi duyan, yeni fikirler üretmeyi ve kendi projelerini geliştirmeyi seven biriyim.
+          </p>
+          <p>
+            Web geliştirme, oyun teknolojileri, dijital tasarım ve yayıncılık alanlarında kendimi geliştirmeye devam ediyorum.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Projeler -->
+    <section id="projeler" class="reveal">
+      <div class="section-grid">
+        <div class="section-label">Projeler</div>
+        <div>
+          <button type="button" class="project-row" id="openProjectModal" aria-haspopup="dialog" aria-controls="projectModal">
+            <div class="project-header">
+              <h2 class="project-title">Spotify Widget</h2>
+              <span class="project-arrow">README ↗</span>
+            </div>
+            <p class="project-desc">
+              OBS yayınları için geliştirdiğim, Spotify'da çalan müziği, sanatçıyı ve albüm kapağını gösteren kişiselleştirilebilir widget.
+            </p>
+            <div class="project-meta">github.com/Kiyanc/Spotify-Widget · Detay için tıkla</div>
+          </button>
+
+          <div class="status-line">
+            <span class="status-dot"></span>
+            <span>Şu an: Spotify Widget üzerinde çalışıyor</span>
+            <span>·</span>
+            <a href="https://kick.com/kiyanciniz" target="_blank" rel="noopener noreferrer">Kick kanalı ↗</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- İlgi Alanları -->
+    <section id="ilgi-alanlari" class="reveal">
+      <div class="section-grid">
+        <div class="section-label">İlgi Alanları</div>
+        <div class="interests-list">
+          <div class="interest-item">Unreal Engine</div>
+          <div class="interest-item">C++</div>
+          <div class="interest-item">JavaScript</div>
+          <div class="interest-item">HTML / CSS</div>
+          <div class="interest-item">Web geliştirme</div>
+          <div class="interest-item">UI tasarımı</div>
+          <div class="interest-item">Oyun teknolojileri</div>
+          <div class="interest-item">OBS ve yayıncılık</div>
+          <div class="interest-item">Bilgisayar teknolojileri</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- İletişim -->
+    <section id="iletisim" class="reveal">
+      <div class="section-grid">
+        <div class="section-label">İletişim</div>
+        <div>
+          <p class="contact-lead">
+            Aşağıdaki bağlantılardan projelerimi, yayınlarımı ve sosyal medya hesaplarımı takip edebilirsin.
+          </p>
+          <div class="social-list">
+            <a class="social-link" href="https://open.spotify.com/user/31tmvedrtznfuc3cou4kp4sndpoy" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm4.59 14.42a.62.62 0 0 1-.86.2c-2.35-1.44-5.31-1.76-8.8-.96a.62.62 0 1 1-.28-1.21c3.82-.87 7.1-.5 9.74 1.12.29.18.38.56.2.85Zm1.22-2.72a.78.78 0 0 1-1.07.26c-2.69-1.65-6.79-2.13-9.97-1.17a.78.78 0 1 1-.45-1.49c3.63-1.1 8.15-.57 11.23 1.33.36.22.48.7.26 1.07Zm.1-2.83C14.7 8.95 9.37 8.77 6.29 9.7a.93.93 0 1 1-.54-1.78c3.54-1.07 9.42-.86 13.15 1.35a.93.93 0 0 1-.99 1.6Z"/></svg>
+              Spotify
+            </a>
+            <a class="social-link" href="https://www.instagram.com/a.kiyanc/" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+              Instagram
+            </a>
+            <a class="social-link" href="https://steamcommunity.com/profiles/76561199417942217/" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-9.95 9.04l5.36 2.22a2.84 2.84 0 0 1 1.6-.49l2.4-3.48v-.05a3.78 3.78 0 1 1 3.78 3.78h-.09l-3.42 2.44a2.85 2.85 0 0 1-5.64.65L2.2 14.53A10 10 0 1 0 12 2Z"/></svg>
+              Steam
+            </a>
+            <a class="social-link" href="https://kick.com/kiyanciniz" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 3h5v6h2V7h2V5h2V3h5v6h-2v2h-2v2h2v2h2v6h-5v-2h-2v-2h-2v-2H9v6H4V3Z"/></svg>
+              Kick
+            </a>
+            <a class="social-link" href="https://github.com/Kiyanc" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.69 1.25 3.35.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .96-.31 3.15 1.18a10.9 10.9 0 0 1 5.74 0c2.19-1.49 3.15-1.18 3.15-1.18.62 1.58.23 2.75.11 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14 0 1.54-.01 2.79-.01 3.17 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
+              GitHub
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Spotify Widget README Modal -->
+  <div class="modal-backdrop" id="projectModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-dialog">
+      <div class="modal-topbar">
+        <div class="modal-repo">
+          <span>Kiyanc /</span>
+          <strong>Spotify-Widget</strong>
+          <span>· README.md</span>
+        </div>
+        <button type="button" class="modal-close" id="closeProjectModal" aria-label="Kapat">×</button>
+      </div>
+
+      <div class="modal-body readme">
+        <h1 id="modalTitle">Spotify Widget</h1>
+        <p>
+          OBS yayınları için geliştirilmiş, Spotify'da o an çalan şarkıyı, sanatçıyı ve albüm kapağını anlık olarak gösteren minimalist ve kişiselleştirilebilir bir widget.
+        </p>
+
+        <h2>Özellikler</h2>
+        <ul>
+          <li>Gerçek zamanlı şarkı adı, sanatçı bilgisi ve albüm kapağı gösterimi.</li>
+          <li>OBS Browser Source ile doğrudan uyumlu, şeffaf arka plan desteği.</li>
+          <li>Yayın temasına göre kolayca düzenlenebilir HTML, CSS ve JavaScript yapısı.</li>
+          <li>Düşük kaynak tüketimi sayesinde oyun ve yayın performansını etkilemez.</li>
+        </ul>
+
+        <h2>Kurulum</h2>
+        <ol>
+          <li>Projeyi GitHub üzerinden incele veya klonla.</li>
+          <li>Klasörü bilgisayarına çıkar ve Spotify uygulama ayarlarını yapılandır.</li>
+          <li>OBS Studio'da <strong>Kaynaklar → Tarayıcı (Browser)</strong> ekle.</li>
+          <li><code>Yerel dosya</code> seçeneğini işaretleyip widget dosyasını seç ve sahneye yerleştir.</li>
+        </ol>
+
+        <pre><code>git clone https://github.com/Kiyanc/Spotify-Widget.git</code></pre>
+
+        <h2>Teknolojiler</h2>
+        <p>
+          HTML, CSS, JavaScript ve Spotify Web API kullanılarak geliştirilmiştir.
+        </p>
+      </div>
+
+      <div class="modal-footer">
+        <span style="font-family: var(--mono); font-size: 0.76rem; color: var(--text-muted);">
+          github.com/Kiyanc/Spotify-Widget
+        </span>
+        <a class="btn-primary" href="https://github.com/Kiyanc/Spotify-Widget" target="_blank" rel="noopener noreferrer">
+          GitHub'da Görüntüle ↗
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Alt Bar (Footer) -->
+  <footer>
+    <div class="footer-wrap">
+      <div class="footer-left">
+        <div class="footer-brand">KIYANC<span>.</span></div>
+        <div class="footer-copy">© 2026 Tüm hakları saklıdır.</div>
+      </div>
+
+      <button type="button" class="footer-mail" id="copyMailBtn" data-mail="kiyancarap1912@mail.com" title="Kopyalamak için tıkla">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="4" width="20" height="16" rx="2"/>
+          <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+        </svg>
+        <span id="mailText">kiyancarap1912@mail.com</span>
+      </button>
+
+      <div class="footer-socials">
+        <a href="https://github.com/Kiyanc" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://kick.com/kiyanciniz" target="_blank" rel="noopener noreferrer">Kick</a>
+        <a href="https://www.instagram.com/a.kiyanc/" target="_blank" rel="noopener noreferrer">Instagram</a>
+        <a href="https://steamcommunity.com/profiles/76561199417942217/" target="_blank" rel="noopener noreferrer">Steam</a>
+        <a href="https://open.spotify.com/user/31tmvedrtznfuc3cou4kp4sndpoy" target="_blank" rel="noopener noreferrer">Spotify</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Toast Bildirimi -->
+  <div id="toast" role="status" aria-live="polite">E-posta kopyalandı</div>
+
+  <script>
+    // 2 saniyelik açılış animasyonu
+    window.addEventListener('DOMContentLoaded', () => {
+      const intro = document.getElementById('intro');
+      setTimeout(() => {
+        intro.classList.add('done');
+      }, 2000);
+    });
+
+    // Canlı Saat (Çorum, TR)
+    const liveClock = document.getElementById('liveClock');
+    function updateClock() {
+      const now = new Date();
+      const time = now.toLocaleTimeString('tr-TR', {
+        hour: '2-digit',
+        minute: '2-digit',
+        timeZone: 'Europe/Istanbul'
+      });
+      liveClock.textContent = `Çorum, TR · ${time}`;
+    }
+    updateClock();
+    setInterval(updateClock, 10000);
+
+    // Üst menü kenarlığı & Scroll Progress Bar
+    const header = document.getElementById('header');
+    const progressBar = document.getElementById('scroll-progress');
+    window.addEventListener('scroll', () => {
+      header.classList.toggle('scrolled', window.scrollY > 20);
+      const scrollTop = window.scrollY;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const percent = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+      progressBar.style.width = `${percent}%`;
+    }, { passive: true });
+
+    // Mobil menü
+    const navToggle = document.getElementById('navToggle');
+    const nav = document.getElementById('nav');
+    navToggle.addEventListener('click', () => {
+      nav.classList.toggle('open');
+    });
+    nav.querySelectorAll('a').forEach(link => {
+      link.addEventListener('click', () => nav.classList.remove('open'));
+    });
+
+    // README Modal açma / kapatma
+    const openBtn = document.getElementById('openProjectModal');
+    const closeBtn = document.getElementById('closeProjectModal');
+    const modal = document.getElementById('projectModal');
+
+    function openModal() {
+      modal.classList.add('open');
+      document.body.classList.add('modal-open');
+    }
+
+    function closeModal() {
+      modal.classList.remove('open');
+      document.body.classList.remove('modal-open');
+    }
+
+    openBtn.addEventListener('click', openModal);
+    closeBtn.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeModal();
+    });
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && modal.classList.contains('open')) closeModal();
+    });
+
+    // Mail Kopyalama & Toast Bildirimi
+    const copyMailBtn = document.getElementById('copyMailBtn');
+    const toast = document.getElementById('toast');
+    let toastTimer;
+
+    copyMailBtn.addEventListener('click', async () => {
+      const mail = copyMailBtn.getAttribute('data-mail');
+      try {
+        await navigator.clipboard.writeText(mail);
+      } catch {
+        const temp = document.createElement('input');
+        temp.value = mail;
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand('copy');
+        document.body.removeChild(temp);
+      }
+      toast.textContent = `Kopyalandı: ${mail}`;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('show');
+      }, 2000);
+    });
+
+    // Hafif scroll görünüm geçişi
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+  </script>
+</body>
+</html>
