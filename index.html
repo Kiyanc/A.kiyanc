@@ -1,14 +1,10 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-<meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KIYANC</title>
-  <link rel="icon" type="image/jpeg" href="mustafa-kemal-ataturk-monochrome-men-face-wallpaper-preview.jpg" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>KIYANC</title>
+  <link rel="icon" type="image/jpeg" href="mustafa-kemal-ataturk-monochrome-men-face-wallpaper-preview.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
@@ -894,6 +890,22 @@
         align-items: flex-start;
         gap: 18px;
       }
+
+      /* Mobil Türk Bayrağı Görünürlük ve Hizalama Düzeltmesi */
+      .hero-bg-video {
+        object-position: center center;
+        opacity: 0.72;
+        filter: grayscale(5%) contrast(1.2) brightness(1.12);
+      }
+
+      .hero-overlay {
+        background: linear-gradient(
+          180deg,
+          rgba(12, 12, 13, 0.45) 0%,
+          rgba(12, 12, 13, 0.25) 50%,
+          rgba(12, 12, 13, 0.88) 100%
+        );
+      }
     }
   </style>
 </head>
@@ -1113,12 +1125,12 @@
         <div class="footer-copy">© 2026 Tüm hakları saklıdır.</div>
       </div>
 
-      <button type="button" class="footer-mail" id="copyMailBtn" data-mail="kiyancarap1912@mail.com" title="Kopyalamak için tıkla">
+      <button type="button" class="footer-mail" id="copyMailBtn" data-mail="ornek@mail.com" title="Kopyalamak için tıkla">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
           <rect x="2" y="4" width="20" height="16" rx="2"/>
           <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
         </svg>
-        <span id="mailText">kiyancarap1912@mail.com</span>
+        <span id="mailText">ornek@mail.com</span>
       </button>
 
       <div class="footer-socials">
@@ -1239,6 +1251,9 @@
 
     document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
   </script>
-  <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "1dc8cff8180e4da58712044f7d6ff460"}'></script><!-- End Cloudflare Web Analytics -->
+
+  <!-- Cloudflare Web Analytics -->
+  <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "1dc8cff8180e4da58712044f7d6ff460"}'></script>
+  <!-- End Cloudflare Web Analytics -->
 </body>
 </html>
